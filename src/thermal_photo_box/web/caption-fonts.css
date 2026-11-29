@@ -1,0 +1,230 @@
+@font-face {
+  font-family: "Receipt Neo";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./caption-neo-300.woff2?v=4") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Neo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-neo-400.woff2?v=4") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Neo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./caption-neo-700.woff2?v=4") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Neo";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./caption-neo-800.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Plex";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./caption-plex-300.woff2?v=4") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Plex";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-plex-400.woff2?v=4") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Plex";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./caption-plex-700.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Dodum";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-dodum-400.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-serif-400.woff2?v=4") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Serif";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./caption-serif-700.woff2?v=4") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Serif";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./caption-serif-800.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Gowun";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-gowun-400.woff2?v=4") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Gowun";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./caption-gowun-700.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Hand";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-hand-400.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Barunpen";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-barunpen-400.woff2?v=4") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Barunpen";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./caption-barunpen-700.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Pen";
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 120%;
+  font-display: swap;
+  src: url("./caption-pen-400.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Brush";
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 122%;
+  font-display: swap;
+  src: url("./caption-brush-400.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Story";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-story-400.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Retro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-retro-400.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-mono-400.woff2?v=4") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./caption-mono-700.woff2?v=4") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Galmuri";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-galmuri-400.woff2?v=5") format("woff2");
+}
+@font-face {
+  font-family: "Receipt Galmuri";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./caption-galmuri-700.woff2?v=5") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Dalmoori";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-dalmoori-400.woff2?v=5") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Galmuri9";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-galmuri9-400.woff2?v=5") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Mulmaru";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-mulmaru-400.woff2?v=5") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Maruminya";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-maruminya-400.woff2?v=5") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt Galmuri14";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-galmuri14-400.woff2?v=5") format("woff2");
+}
+
+@font-face {
+  font-family: "Receipt NeoDGM";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./caption-neodgm-400.woff2?v=5") format("woff2");
+}

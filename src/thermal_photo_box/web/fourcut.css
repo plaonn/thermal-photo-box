@@ -1,0 +1,296 @@
+#fourcut-panel {
+  min-width: 0;
+  background: #fffefa;
+  border: 1px solid #d0d8cb;
+  border-radius: 12px;
+  padding: clamp(12px, 2vw, 16px);
+  display: grid;
+  gap: 12px;
+}
+
+.fourcut-section {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.fourcut-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#fourcut-panel h2,
+#fourcut-panel h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #21362a;
+}
+
+.fourcut-clear-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #883e37;
+  border-color: #d9b8b4;
+  background: #fffaf9;
+}
+
+.fourcut-clear-all[hidden] {
+  display: none;
+}
+
+.fourcut-clear-all:disabled {
+  color: #9ba59f;
+  border-color: #d5dcd3;
+  background: #f6f8f5;
+}
+
+.fourcut-clear-all svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.fourcut-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fourcut-choices button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 6px;
+  min-height: 52px;
+  font-size: 13px;
+}
+
+.fourcut-choices button[aria-pressed="true"] {
+  color: #214c37;
+  border-color: #356848;
+  background-color: #eaf1e5;
+  box-shadow: inset 0 0 0 1px #356848;
+}
+
+.fourcut-layout-icon {
+  flex: none;
+  display: grid;
+  gap: 2px;
+  padding: 2px 2px 4px;
+  border: 1px solid currentColor;
+  color: #4b6555;
+  background: #fffefa;
+}
+
+.fourcut-layout-icon.strip {
+  width: 14px;
+  height: 30px;
+}
+
+.fourcut-layout-icon.grid {
+  grid-template-columns: 1fr 1fr;
+  width: 22px;
+  height: 22px;
+}
+
+.fourcut-layout-icon.portrait {
+  grid-template-columns: 1fr 1fr;
+  width: 20px;
+  height: 28px;
+}
+
+.fourcut-layout-icon i {
+  background: currentColor;
+}
+
+/* Category tabs */
+.fourcut-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.fourcut-cats button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 999px;
+  min-height: 28px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #4b6555;
+}
+
+.fourcut-cat-count {
+  font-size: 11px;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+.fourcut-cats button[aria-selected="true"] {
+  background: #eaf1e5;
+  border-color: #356848;
+  color: #214c37;
+  font-weight: 700;
+}
+
+.fourcut-cats button[aria-selected="true"] .fourcut-cat-count {
+  opacity: 0.9;
+}
+
+/* Frame theme picker */
+.fourcut-themes {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fourcut-theme-card {
+  flex: none;
+  width: 78px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 6px 5px;
+  border-radius: 8px;
+  border: 1px solid #d0d8cb;
+  background: #fff;
+  scroll-snap-align: start;
+}
+
+.fourcut-theme-card[aria-pressed="true"] {
+  border-color: #356848;
+  background: #eaf1e5;
+  box-shadow: inset 0 0 0 1px #356848;
+}
+
+.fourcut-theme-thumb {
+  width: 60px;
+  height: 80px;
+  display: block;
+  border: 1px solid #d9dfd6;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.fourcut-theme-name {
+  font-size: 11px;
+  line-height: 1.2;
+  color: #21362a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.fourcut-message {
+  position: fixed;
+  z-index: 9;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 9px 15px;
+  border-radius: 99px;
+  background: #22382dee;
+  color: #fffefa;
+  box-shadow: 0 3px 12px #13251c38;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.fourcut-message:empty {
+  display: none;
+}
+
+/* Preview sheet overlay (unified with instant-paper.css .instant-pill) */
+.fourcut-sheet {
+  position: relative;
+  container-type: inline-size;
+}
+
+.fourcut-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fourcut-slot-wrap {
+  position: absolute;
+  pointer-events: none;
+}
+
+.fourcut-slot-wrap.empty {
+  background: #eff3ecdd;
+  border: 1px dashed #829780;
+  border-radius: 2px;
+}
+
+.fourcut-slot-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fourcut-slot-actions {
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.fourcut-footer-pill {
+  z-index: 3;
+  pointer-events: auto;
+}
+
+.fourcut-footer-empty {
+  left: 50%;
+}
+
+.fourcut-slot-wrap.is-dragging {
+  z-index: 4;
+  opacity: 0.72;
+}
+
+.fourcut-slot-wrap.is-drop-target {
+  outline: 3px dashed #214c37;
+  outline-offset: -3px;
+  background: #214c3728;
+}
+
+@media (max-width: 480px) {
+  .fourcut-choices button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+}

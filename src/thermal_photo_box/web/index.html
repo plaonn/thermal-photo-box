@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>영수증 사진관</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/receipt-tab.png" />
+    <link rel="apple-touch-icon" href="/receipt-touch.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/caption-fonts.css" />
+    <link rel="stylesheet" href="/footer.css" />
+    <link rel="stylesheet" href="/fourcut.css" />
+    <link rel="stylesheet" href="/instant-paper.css" />
+    <script type="module" src="/editor.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>영수증 사진관</h1>
+      <button type="button" id="reprint-open" class="header-action" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <rect x="6" y="14" width="12" height="6" rx="1" />
+        </svg>
+        <span>재인쇄</span>
+      </button>
+    </header>
+    <main>
+      <div class="mode-switch" role="group" aria-label="사진 모드">
+        <label
+          ><input
+            type="radio"
+            name="mode"
+            value="instant"
+            aria-controls="receipt-preview"
+            checked
+            disabled
+          /><span>즉석사진</span></label
+        >
+        <label
+          ><input
+            type="radio"
+            name="mode"
+            value="fourcut"
+            aria-controls="fourcut-panel"
+            disabled
+          /><span>네컷사진</span></label
+        >
+      </div>
+      <input type="file" id="file" accept="image/*" multiple disabled hidden />
+      <p id="draft-status" role="status" hidden></p>
+      <div id="printer-offline" class="printer-offline" role="status" hidden>
+        <span id="printer-offline-message"
+          >프린터에 연결할 수 없습니다. 프린터 전원·LAN 연결과 용지함을 확인한 뒤 다시 확인해
+          주세요. (사진 편집은 계속할 수 있습니다)</span
+        >
+        <button type="button" id="printer-recheck">다시 확인</button>
+      </div>
+      <section id="fourcut-panel" aria-label="네컷사진 액자" hidden></section>
+      <section id="receipt-preview" class="receipt-section" aria-label="영수증 편집">
+        <div class="desk">
+          <div class="receipt-settings">
+            <div class="preview-scale-control">
+              <label for="preview-scale">보기 배율</label>
+              <input
+                id="preview-scale"
+                type="range"
+                min="25"
+                max="100"
+                step="1"
+                value="100"
+                aria-valuetext="100%"
+              />
+              <button
+                type="button"
+                id="preview-scale-value"
+                title="100%로 복귀"
+                aria-label="미리보기 배율 100%로 복귀"
+              >
+                100%
+              </button>
+            </div>
+            <div id="gap-control" role="group" aria-labelledby="gap-label" hidden>
+              <span id="gap-label">사진 간 최소 여백</span>
+              <div class="gap-stepper">
+                <button
+                  type="button"
+                  id="gap-minus"
+                  aria-label="사진 간 최소 여백 1 mm 줄이기"
+                  disabled
+                >
+                  −
+                </button>
+                <output id="photo-gap" aria-label="사진 간 최소 여백">0 mm</output>
+                <button type="button" id="gap-plus" aria-label="사진 간 최소 여백 1 mm 늘리기">
+                  +
+                </button>
+              </div>
+            </div>
+            <button type="button" id="fourcut-clear-all" class="fourcut-clear-all" hidden disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6h16M9 6V3.5h6V6M6 6l1 14h10l1-14M10 10v6m4-6v6" />
+              </svg>
+              <span>전체 삭제</span>
+            </button>
+          </div>
+          <div class="preview-tray">
+            <div class="spool">
+              <div class="roll-window"><div id="paper"></div></div>
+              <div class="printer" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-footer">
+          <div id="size"><span id="paper-size"></span> <span id="image-size"></span></div>
+          <div class="receipt-actions">
+            <button
+              type="button"
+              class="send"
+              id="preview-button"
+              aria-haspopup="dialog"
+              aria-controls="clean-preview"
+              disabled
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span>미리보기</span>
+            </button>
+            <button class="primary send" id="print" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect x="6" y="14" width="12" height="6" rx="1" />
+              </svg>
+              <span id="print-label">준비 중…</span>
+            </button>
+          </div>
+          <div class="receipt-actions receipt-actions-secondary">
+            <button type="button" class="send secondary-send" id="save-png" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v11m0 0-4-4m4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" />
+              </svg>
+              <span>저장</span>
+            </button>
+            <button type="button" class="send secondary-send" id="share-png" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="18" cy="5" r="2.5" />
+                <circle cx="6" cy="12" r="2.5" />
+                <circle cx="18" cy="19" r="2.5" />
+                <path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6" />
+              </svg>
+              <span>공유</span>
+            </button>
+          </div>
+          <p role="status" id="status"></p>
+          <a id="download" hidden download="photo.escpos">가상 출력 파일 저장</a>
+        </div>
+      </section>
+      <div id="undo-bar" hidden>
+        <span id="undo-message" role="status"></span>
+        <button id="undo" type="button">삭제 취소</button>
+      </div>
+    </main>
+    <dialog id="editor" aria-labelledby="edit-title">
+      <div class="edit-layout">
+        <div class="edit-bar">
+          <button id="cancel">취소</button>
+          <h2 id="edit-title">사진 편집</h2>
+          <button id="save" class="primary">완료</button>
+        </div>
+        <div class="stage">
+          <div class="stage-scene">
+            <canvas id="work" aria-label="편집할 사진"></canvas>
+            <div id="crop-stage" class="crop-view" hidden>
+              <canvas id="crop-photo" aria-label="자르기 미리보기"></canvas>
+              <div id="crop-frame" class="crop-frame" aria-label="출력 영역">
+                <span data-edge="n"></span><span data-edge="s"></span><span data-edge="w"></span
+                ><span data-edge="e"></span> <i data-corner="nw"></i><i data-corner="ne"></i>
+                <i data-corner="sw"></i><i data-corner="se"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="view-actions">
+          <button
+            id="compare"
+            aria-description="짧게 누르면 전환하고 길게 누르면 누르는 동안 비교합니다"
+          >
+            원본 보기
+          </button>
+          <div class="history">
+            <button id="back-edit" aria-label="편집 되돌리기">↶</button
+            ><button id="forward-edit" aria-label="편집 다시 실행">↷</button
+            ><button id="reset">초기화</button>
+          </div>
+        </div>
+        <nav class="tools" aria-label="편집 도구">
+          <button data-tool="position">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M6 2v12h12M2 6h12v12" />
+            </svg>
+            <span>조절</span>
+          </button>
+          <button data-tool="tone">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" />
+              <path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" stroke="none" />
+            </svg>
+            <span>톤</span>
+          </button>
+          <button data-tool="marks">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 2l2 5.5L17.5 9.5 12 11.5 10 17l-2-5.5-5.5-2L8 7.5 10 2z" />
+            </svg>
+            <span>꾸미기</span>
+          </button>
+        </nav>
+        <div class="tool-body">
+          <section id="position-ui">
+            <div class="tool-options tool-icon-row" role="group" aria-label="조절 항목">
+              <button data-position="crop" aria-controls="crop-panel" aria-label="자르기" title="자르기" class="tool-icon-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v12h12M2 6h12v12" /></svg>
+              </button>
+              <button id="rotate-photo" aria-label="90° 회전" title="90° 회전" class="tool-icon-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 6a6 6 0 1 0 1 6M15 2v4h-4" /></svg>
+              </button>
+              <button id="flip-photo" aria-label="좌우 반전" title="좌우 반전" class="tool-icon-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M7 6L3 10l4 4V6zm6 0l4 4-4 4V6z" /></svg>
+              </button>
+              <button data-position="tilt" aria-controls="tilt-panel" aria-label="기울기 · 원근" title="기울기 · 원근" class="tool-icon-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 15l12-2-2-8-8 1-2 9zM2 10h16" /></svg>
+              </button>
+            </div>
+            <div id="crop-panel" class="position-panel">
+              <div class="crop-grid" role="group" aria-label="자르기 비율">
+                <button id="full">원본</button
+                ><button id="square" data-ratio="1">1:1</button
+                ><button data-ratio="1.3333333333">4:3</button
+                ><button data-ratio="0.75">3:4</button
+                ><button data-ratio="1.7777777778">16:9</button
+                ><button data-ratio="0.5625">9:16</button>
+              </div>
+              <div class="crop-free-row">
+                <button id="free-crop" aria-pressed="false">직접 조절</button>
+              </div>
+            </div>
+            <div
+              id="tilt-panel"
+              class="position-panel crop-options"
+              role="group"
+              aria-label="기울기 조절 항목"
+              hidden
+            >
+              <button data-tilt="level">기울기</button>
+              <button data-tilt="perspectiveX" aria-label="수평 사다리꼴 조절">수평</button>
+              <button data-tilt="perspectiveY" aria-label="수직 사다리꼴 조절">수직</button>
+            </div>
+          </section>
+          <section id="tone-ui">
+            <div class="tool-options tool-icon-row" role="group" aria-label="톤 조절 항목">
+              <button data-tone="brightness" aria-label="밝기" title="밝기" class="tool-icon-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <circle cx="10" cy="10" r="3.5" />
+                  <path d="M10 2v2.5M10 15.5V18M2 10h2.5M15.5 10H18M4.3 4.3l1.8 1.8M13.9 13.9l1.8 1.8M15.7 4.3l-1.8 1.8M6.1 13.9l-1.8 1.8" />
+                </svg>
+              </button>
+              <button data-tone="contrast" aria-label="대비" title="대비" class="tool-icon-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7" />
+                  <path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" stroke="none" />
+                </svg>
+              </button>
+              <button data-tone="highlights" aria-label="하이라이트" title="하이라이트" class="tool-icon-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <circle cx="10" cy="10" r="6.5" />
+                  <circle cx="10" cy="10" r="2.5" fill="currentColor" stroke="none" />
+                </svg>
+              </button>
+              <button data-tone="shadows" aria-label="그림자" title="그림자" class="tool-icon-btn">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M13.5 3.5a6.5 6.5 0 1 0 3 11.5A5.5 5.5 0 0 1 13.5 3.5z" />
+                </svg>
+              </button>
+            </div>
+          </section>
+          <div id="dial-panel">
+            <div class="dial-readout">
+              <span id="dial-min"></span>
+              <button id="tone-value" type="button" title="현재 항목을 기본값으로 초기화"></button>
+              <span id="dial-max"></span>
+            </div>
+            <div class="ruler" id="ruler">
+              <div id="dial-track" aria-hidden="true"></div>
+              <input id="dial" type="range" aria-label="보정 값" step="1" />
+            </div>
+          </div>
+          <section id="marks-ui">
+            <div class="mark-add-bar" role="group" aria-label="꾸밈 추가">
+              <button id="open-sticker-picker" type="button">+ 스티커</button
+              ><button id="open-text-composer" type="button">+ 글자 · 이모지</button
+              ><button id="open-date-picker" type="button">+ 날짜 · 위치</button>
+            </div>
+            <div id="mark-settings" class="mark-settings" data-empty="true">
+              <p id="mark-empty-hint" class="mark-empty-hint">
+                사진 위 꾸밈을 탭해 편집 · 드래그로 이동 · 모서리/두 손가락으로 크기·회전
+              </p>
+              <div id="mark-controls" class="mark-controls" hidden>
+                <div class="mark-row mark-outline-row">
+                  <div class="tool-options mark-outline-group" role="group" aria-label="테두리">
+                    <button type="button" data-mark-outline="none" title="테두리 없음">
+                      <svg viewBox="0 0 24 18" aria-hidden="true">
+                        <circle cx="12" cy="9" r="5" fill="#181c1a" />
+                      </svg>
+                      <span>없음</span>
+                    </button>
+                    <button type="button" data-mark-outline="white" title="흰 테두리">
+                      <svg viewBox="0 0 24 18" aria-hidden="true">
+                        <circle cx="12" cy="9" r="6.5" fill="#fff" />
+                        <circle cx="12" cy="9" r="4" fill="#181c1a" />
+                      </svg>
+                      <span>흰테</span>
+                    </button>
+                    <button type="button" data-mark-outline="black" title="검정 테두리">
+                      <svg viewBox="0 0 24 18" aria-hidden="true">
+                        <circle cx="12" cy="9" r="6.5" fill="#000" />
+                        <circle cx="12" cy="9" r="4" fill="#fff" />
+                      </svg>
+                      <span>검테</span>
+                    </button>
+                    <button type="button" data-mark-outline="double" title="이중 테두리">
+                      <svg viewBox="0 0 24 18" aria-hidden="true">
+                        <circle cx="12" cy="9" r="7.5" fill="#000" />
+                        <circle cx="12" cy="9" r="5.5" fill="#fff" />
+                        <circle cx="12" cy="9" r="3.2" fill="#000" />
+                      </svg>
+                      <span>이중</span>
+                    </button>
+                    <button type="button" data-mark-outline="auto" title="대상 색 자동 반전 테두리">
+                      <svg viewBox="0 0 24 18" aria-hidden="true">
+                        <path d="M12 2.5A6.5 6.5 0 0 0 12 15.5Z" fill="#fff" />
+                        <path d="M12 2.5A6.5 6.5 0 0 1 12 15.5Z" fill="#000" />
+                        <circle cx="12" cy="9" r="3.6" fill="#777" />
+                      </svg>
+                      <span>자동</span>
+                    </button>
+                  </div>
+                  <button type="button" id="mark-badge-btn" class="mark-badge-btn" title="라벨 · 말풍선 배경" aria-haspopup="true" aria-expanded="false">
+                    <svg viewBox="0 0 24 18" aria-hidden="true">
+                      <path d="M5 2h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H10l-3.5 3V14H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z" fill="#000" stroke="#fff" stroke-width="1.3" />
+                    </svg>
+                    <span>라벨</span>
+                  </button>
+                </div>
+                <div id="mark-text-row" class="mark-row mark-text-row">
+                  <button
+                    id="edit-mark-text"
+                    type="button"
+                    class="mark-icon-btn"
+                    aria-label="내용 수정"
+                    title="내용 수정"
+                  >
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M13.5 3.5l3 3L7 16H4v-3l9.5-9.5z" />
+                    </svg>
+                  </button>
+                  <div class="mark-swatches" role="group" aria-label="글자 밝기">
+                    <button type="button" data-mark-tone="0" aria-label="검정"></button
+                    ><button type="button" data-mark-tone="72" aria-label="진회색"></button
+                    ><button type="button" data-mark-tone="136" aria-label="회색"></button
+                    ><button type="button" data-mark-tone="196" aria-label="연회색"></button
+                    ><button type="button" data-mark-tone="255" aria-label="흰색"></button>
+                  </div>
+                  <div id="mark-align-group" class="mark-align-group" role="group" aria-label="글자 정렬">
+                    <button type="button" data-mark-align="left" aria-label="왼쪽 정렬" title="왼쪽 정렬">
+                      <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 3h16M2 8h11M2 13h14" /></svg>
+                    </button>
+                    <button type="button" data-mark-align="center" aria-label="가운데 정렬" title="가운데 정렬">
+                      <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 3h16M4.5 8h11M3 13h14" /></svg>
+                    </button>
+                    <button type="button" data-mark-align="right" aria-label="오른쪽 정렬" title="오른쪽 정렬">
+                      <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 3h16M7 8h11M4 13h14" /></svg>
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    id="mark-font-trigger"
+                    class="mark-font-trigger"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-controls="mark-font-menu"
+                  >
+                    <span id="mark-font-current">네오</span>
+                    <span class="mark-font-caret" aria-hidden="true">▾</span>
+                  </button>
+                </div>
+                <div class="mark-row mark-action-row">
+                  <button id="mark-front" type="button" class="mark-icon-btn" aria-label="맨 앞으로" title="맨 앞으로">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M5 10l5-5 5 5M5 15l5-5 5 5" />
+                    </svg>
+                  </button>
+                  <button id="mark-forward" type="button" class="mark-icon-btn" aria-label="앞으로" title="앞으로">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M5 12l5-5 5 5" />
+                    </svg>
+                  </button>
+                  <button id="mark-backward" type="button" class="mark-icon-btn" aria-label="뒤로" title="뒤로">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M5 8l5 5 5-5" />
+                    </svg>
+                  </button>
+                  <button id="mark-back" type="button" class="mark-icon-btn" aria-label="맨 뒤로" title="맨 뒤로">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M5 5l5 5 5-5M5 10l5 5 5-5" />
+                    </svg>
+                  </button>
+                  <button id="duplicate-mark" type="button" class="mark-icon-btn" aria-label="복제" title="복제">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <rect x="7" y="7" width="9" height="9" rx="1.5" />
+                      <path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7" />
+                    </svg>
+                  </button>
+                  <button id="remove-mark" type="button" class="mark-icon-btn" aria-label="삭제" title="삭제">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M4 6h12M8 6V4h4v2M6 6l.8 10h6.4L14 6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <p id="edit-error" role="status"></p>
+        </div>
+      </div>
+      <div id="mark-font-menu" class="mark-font-menu" role="listbox" aria-label="글꼴 선택" hidden></div>
+      <div id="sticker-sheet" class="mark-sheet" hidden>
+        <div class="mark-sheet-card" role="dialog" aria-modal="true" aria-labelledby="sticker-sheet-title">
+          <div class="mark-sheet-bar">
+            <h3 id="sticker-sheet-title">스티커 선택</h3>
+            <button type="button" data-close-sheet="sticker-sheet">닫기</button>
+          </div>
+          <div class="mark-sheet-body">
+            <div id="sticker-grid" class="sticker-grid" aria-label="스티커 목록"></div>
+          </div>
+        </div>
+      </div>
+      <div id="text-sheet" class="mark-sheet" hidden>
+        <div class="mark-sheet-card" role="dialog" aria-modal="true" aria-labelledby="text-sheet-title">
+          <div class="mark-sheet-bar">
+            <button type="button" data-close-sheet="text-sheet">취소</button>
+            <h3 id="text-sheet-title">글자 · 이모지</h3>
+            <button id="add-text" type="button" class="primary">추가</button>
+          </div>
+          <div class="mark-sheet-body mark-composer-body">
+            <textarea
+              id="caption"
+              rows="3"
+              placeholder="여러 줄 글자나 이모지를 입력하세요"
+              aria-label="문구"
+              maxlength="240"
+            ></textarea>
+            <div class="mark-composer-tools">
+              <div class="mark-align-group" role="group" aria-label="문구 정렬">
+                <button type="button" data-composer-align="left" aria-label="왼쪽 정렬" title="왼쪽 정렬">
+                  <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 3h16M2 8h11M2 13h14" /></svg>
+                </button>
+                <button type="button" data-composer-align="center" aria-pressed="true" aria-label="가운데 정렬" title="가운데 정렬">
+                  <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 3h16M4.5 8h11M3 13h14" /></svg>
+                </button>
+                <button type="button" data-composer-align="right" aria-label="오른쪽 정렬" title="오른쪽 정렬">
+                  <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 3h16M7 8h11M4 13h14" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="mark-quick-row">
+              <button type="button" class="quick-emoji" data-quick-emoji="😎" aria-label="선글라스">😎</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="🥹" aria-label="감동">🥹</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="🫶" aria-label="손하트">🫶</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="🤍" aria-label="흰 하트">🤍</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="✨" aria-label="반짝">✨</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="💫" aria-label="별빛">💫</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="🎂" aria-label="케이크">🎂</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="🎉" aria-label="축하">🎉</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="☕️" aria-label="커피">☕️</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="🍰" aria-label="조각케이크">🍰</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="📸" aria-label="카메라">📸</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="🎵" aria-label="음표">🎵</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="🌸" aria-label="벚꽃">🌸</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="☀️" aria-label="해">☀️</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="🌙" aria-label="달">🌙</button
+              ><button type="button" class="quick-emoji" data-quick-emoji="🐾" aria-label="발자국">🐾</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="badge-shape-menu" class="badge-shape-menu" role="group" aria-label="라벨·말풍선 모양" hidden>
+        <button type="button" data-badge-shape="none" title="배경 없음">
+          <svg viewBox="0 0 28 22" aria-hidden="true">
+            <circle cx="14" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <line x1="9" y1="16" x2="19" y2="6" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <span>없음</span>
+        </button>
+        <button type="button" data-badge-shape="pill" title="둥근 라벨">
+          <svg viewBox="0 0 28 22" aria-hidden="true">
+            <rect x="2" y="4" width="24" height="14" rx="5" fill="#000" stroke="#fff" stroke-width="1.4" />
+          </svg>
+          <span>라벨</span>
+        </button>
+        <button type="button" data-badge-shape="bubbleLeft" title="말풍선 (좌)">
+          <svg viewBox="0 0 28 22" aria-hidden="true">
+            <path d="M7 3h14a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H11l-4 3.5V17H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" fill="#000" stroke="#fff" stroke-width="1.4" />
+          </svg>
+          <span>말풍선 좌</span>
+        </button>
+        <button type="button" data-badge-shape="bubbleRight" title="말풍선 (우)">
+          <svg viewBox="0 0 28 22" aria-hidden="true">
+            <path d="M7 3h14a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-1v3.5L16 17H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" fill="#000" stroke="#fff" stroke-width="1.4" />
+          </svg>
+          <span>말풍선 우</span>
+        </button>
+        <button type="button" data-badge-shape="cloud" title="구름 말풍선">
+          <svg viewBox="0 0 28 22" aria-hidden="true">
+            <path d="M8 15a4 4 0 0 1-.5-7.9A5 5 0 0 1 17 6a4.2 4.2 0 0 1 6.5 3.6A3.6 3.6 0 0 1 21 15.5H8z" fill="#000" stroke="#fff" stroke-width="1.4" />
+            <circle cx="8" cy="18.5" r="1.4" fill="#fff" />
+          </svg>
+          <span>구름</span>
+        </button>
+      </div>
+      <div id="date-sheet" class="mark-sheet" hidden>
+        <div class="mark-sheet-card" role="dialog" aria-modal="true" aria-labelledby="date-sheet-title">
+          <div class="mark-sheet-bar">
+            <button type="button" data-close-sheet="date-sheet">취소</button>
+            <h3 id="date-sheet-title">날짜 · 위치</h3>
+            <button id="apply-date" type="button" class="primary">추가</button>
+          </div>
+          <div class="mark-sheet-body mark-date-body">
+            <div id="stamp-tabs" class="stamp-tabs tool-options" role="group" aria-label="스탬프 종류">
+              <button type="button" data-stamp-tab="date" aria-pressed="true">날짜</button
+              ><button type="button" data-stamp-tab="location" aria-pressed="false">위치</button>
+            </div>
+            <div id="stamp-panel-date" class="mark-date-body">
+              <p id="date-source-note" class="mark-date-note"></p>
+              <div class="mark-date-inputs">
+                <label class="mark-date-field">
+                  <span>날짜</span>
+                  <input id="date-picker-input" type="date" />
+                </label>
+                <label class="mark-date-toggle">
+                  <input id="date-show-time" type="checkbox" />
+                  <span>시간 포함</span>
+                </label>
+                <label id="date-time-field" class="mark-date-field" hidden>
+                  <span>시간</span>
+                  <input id="date-time-input" type="time" />
+                </label>
+              </div>
+              <div id="date-style-grid" class="mark-date-presets" role="group" aria-label="날짜 스타일"></div>
+            </div>
+            <div id="stamp-panel-location" class="mark-date-body" hidden>
+              <p id="loc-source-note" class="mark-date-note"></p>
+              <div class="mark-input-row">
+                <input
+                  id="loc-input"
+                  type="text"
+                  placeholder="위치 입력 (예: 서울 · 성수동)"
+                  maxlength="40"
+                  aria-label="위치 입력"
+                /><button id="loc-current-btn" type="button">현재 위치</button>
+              </div>
+              <div id="loc-style-grid" class="mark-date-presets" role="group" aria-label="위치 스타일"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="mark-tooltip" class="mark-tooltip" role="tooltip" hidden></div>
+    </dialog>
+    <dialog id="clean-preview" aria-labelledby="clean-preview-title">
+      <div class="clean-preview-bar">
+        <h2 id="clean-preview-title">미리보기</h2>
+        <button id="close-preview" type="button" autofocus>닫기</button>
+      </div>
+      <div class="clean-preview-scroll" role="region" aria-label="영수증 출력물" tabindex="0"></div>
+    </dialog>
+    <input type="file" id="reprint-file" accept="image/png" hidden />
+    <dialog id="reprint-dialog" aria-labelledby="reprint-title">
+      <div class="clean-preview-bar">
+        <h2 id="reprint-title">저장본 재인쇄</h2>
+        <button id="close-reprint" type="button">닫기</button>
+      </div>
+      <div class="reprint-body">
+        <div id="reprint-empty" class="reprint-empty">
+          <p>이 앱에서 저장한 영수증 PNG 파일을 편집 없이 원본 1-bit 그대로 다시 인쇄합니다.</p>
+          <button type="button" id="reprint-choose" class="primary">저장한 파일 열기</button>
+        </div>
+        <div id="reprint-preview" class="reprint-preview" hidden>
+          <div id="reprint-paper" class="reprint-paper"></div>
+        </div>
+      </div>
+      <div class="reprint-footer">
+        <div id="reprint-meta" class="reprint-meta"></div>
+        <div class="receipt-actions">
+          <button type="button" id="reprint-replace" class="send" hidden>다른 파일</button>
+          <button type="button" id="reprint-print" class="primary send" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="6" rx="1" />
+            </svg>
+            <span id="reprint-print-label">프린터로 인쇄</span>
+          </button>
+        </div>
+        <p id="reprint-status" class="reprint-status" role="status"></p>
+        <a id="reprint-download" hidden download="reprint.escpos">가상 출력 파일 저장</a>
+      </div>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,238 @@
+.preview-tray .roll-window {
+  margin-bottom: var(--control-overhang, 0px);
+}
+.instant-sheet {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.instant-photo-hit {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.instant-photo-hit:focus-visible {
+  outline-offset: -3px;
+}
+.instant-pill {
+  --paper-action-height: 36px;
+  display: flex;
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  padding: 0;
+  border-radius: 99px;
+  box-shadow:
+    0 0 0 1px #405c4c52,
+    0 2px 6px #172d2033;
+  white-space: nowrap;
+  line-height: normal;
+}
+.instant-photo-actions,
+.fourcut-slot-wrap.filled .fourcut-slot-actions {
+  box-shadow:
+    0 0 0 2.5px #234d3c,
+    0 3px 8px #172d203d;
+}
+.instant-pill button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: var(--paper-action-height);
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  color: #214736;
+  background: var(--face-background, #fffef5f5);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.instant-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.instant-pill button:first-child {
+  border-radius: 99px 0 0 99px;
+}
+.instant-pill button:last-child {
+  border-radius: 0 99px 99px 0;
+}
+.instant-pill button:only-child {
+  border-radius: inherit;
+}
+.instant-pill button + button {
+  border-inline-start: 1px solid #cdd5c9;
+}
+.instant-photo-actions button + button,
+.fourcut-slot-wrap.filled .fourcut-slot-actions button + button {
+  border-inline-start: 2px solid #234d3c;
+}
+.instant-pill button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+.instant-pill button:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+.instant-pill button:active:not(:disabled) {
+  filter: brightness(0.86);
+}
+.instant-pill svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.instant-pill [data-paper-action="delete"],
+.instant-pill [data-paper-action="delete-footer"] {
+  color: #883e37;
+}
+.instant-pill [data-paper-action="insert"] {
+  color: #fff;
+  --face-background: #234d3c;
+}
+.instant-pill .instant-add-first,
+.instant-boundary [data-paper-action="insert"] {
+  padding-inline: 13px;
+}
+.instant-boundary [data-paper-action="footer"] {
+  padding-inline: 11px 13px;
+  border-color: #dbe5d4;
+  --face-background: #f1f6eb;
+}
+.instant-boundary {
+  z-index: 3;
+}
+.instant-footer-actions {
+  left: 100%;
+}
+.instant-footer-actions[data-side="left"] {
+  left: 0;
+}
+.instant-boundary[data-edge="before"] {
+  top: 0;
+}
+.instant-boundary[data-edge="after"] {
+  top: 100%;
+}
+.instant-moving {
+  outline: 2px solid #427656;
+  outline-offset: 1px;
+}
+.instant-move-tools {
+  z-index: 4;
+}
+.instant-move-tools [data-paper-action="drag"] {
+  --face-background: #234d3c;
+  color: white;
+  cursor: grab;
+  touch-action: none;
+}
+.instant-move-tools :disabled {
+  opacity: 1;
+  color: #97a299;
+}
+/* On a small roll only the visible faces shrink. Each half keeps its own hit area. */
+.instant-compact .instant-pill {
+  box-shadow: none;
+}
+.instant-compact .instant-pill button {
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.instant-compact .instant-pill .instant-face {
+  width: 44px;
+  height: 26px;
+  border-radius: inherit;
+  background: var(--face-background, #fffef5ed);
+  box-shadow:
+    inset 0 0 0 1px #405c4c40,
+    0 1px 2px #172d2024;
+}
+.instant-compact .instant-photo-actions .instant-face,
+.instant-compact .fourcut-slot-wrap.filled .fourcut-slot-actions .instant-face {
+  box-shadow:
+    inset 0 0 0 2px #234d3c,
+    0 1px 3px #172d2030;
+}
+.instant-compact .instant-pill .instant-face span {
+  display: none;
+}
+.instant-compact .instant-pill button:is(:first-child, :last-child) .instant-face {
+  width: 30px;
+}
+.instant-compact .instant-pill button:first-child:not(:only-child) {
+  justify-content: end;
+}
+.instant-compact .instant-pill button:last-child:not(:only-child) {
+  justify-content: start;
+}
+.instant-compact .instant-pill .instant-face svg {
+  width: 15px;
+  height: 15px;
+}
+.instant-dragging {
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.82;
+  background: white;
+  box-shadow: 0 4px 14px #172d2040;
+}
+.instant-sheet[data-drop-edge]::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  left: -3%;
+  right: -3%;
+  height: 4px;
+  border-radius: 4px;
+  background: #28663f;
+  box-shadow: 0 0 0 1px white;
+  pointer-events: none;
+}
+.instant-sheet[data-drop-edge="before"]::after {
+  top: 0;
+}
+.instant-sheet[data-drop-edge="after"]::after {
+  bottom: 0;
+}
+@media (pointer: coarse) {
+  .instant-pill {
+    --paper-action-height: 44px;
+  }
+  .instant-pill button {
+    min-width: 44px;
+  }
+}
+@media print {
+  .instant-pill,
+  .instant-photo-hit {
+    display: none !important;
+  }
+  .instant-moving {
+    outline: 0;
+  }
+}

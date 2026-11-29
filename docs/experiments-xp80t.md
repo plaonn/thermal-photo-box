@@ -55,3 +55,37 @@ The two last methods were tested using the third-party `dalpil/structure-aware-d
 
 - [Xprinter XP-80T product/support](https://www.xprintertech.com/pos/xp-80t)
 - [Structure-aware dithering project](https://github.com/dalpil/structure-aware-dithering)
+
+## LAN physical characterization & density sweep (2026-11-28)
+
+Tested over LAN TCP (`<프린터 IP>:9100`) using 576-dot packed rasters with `GS v 0` and final auto-cut (`\n\n\x1dV\x42\x00`).
+
+### 1. Spatial resolution, dot gain & thermal history (at Level 4)
+- **Horizontal vs vertical 1-dot stripes**: Vertical 1px stripes (`V1`) stayed crisp and separated, whereas horizontal 1px stripes (`H1`) partially merged due to paper-feed-axis (Y) thermal bloom (`H2` separated cleanly).
+- **Isolated dots vs holes**: Isolated 1×1 black dots (`B1`) printed reliably; isolated 1×1 white holes surrounded by black (`W1`) closed completely at Level 4, while 2×2 white holes (`W2`) remained clearly open.
+- **Thermal history (vertical smearing)**: Immediately below a 48px solid black bar, a 1px white gap (`G1`) nearly closed, while a 2px white gap (`G2`) cleanly separated the following horizontal rule → vertical thermal trailing is ~1–1.5 dots.
+- **Tone curve (`JJN + blue-noise`, 95%→5% white)**: Smooth, artifact-free gradation from 95% down to ~35%; below ~15% white (sRGB ≤ 40), patches saturated close to solid black due to `W1` hole closure.
+- **Font readability on paper**: At 203 dpi, 8px bitmap (`Dalmoori`) is ~1 mm tall and too tiny for general captions; 10–16px bitmap fonts (`Galmuri9/11`, `MaruMinya`, `NeoDGM`) and 12–16px vector fonts rendered with FreeType Mono (`NanumSquareNeo`, `Gowun Batang`) all printed crisply on paper.
+
+### 2. Density sweep (`1F 1B 1F 13 14 nn`, Levels 2–6)
+- **Level 2**: `W1` 1×1 white holes partially stayed open and 25%→15%→5% dark patches remained distinguishable, but 95% highlights and solid black bars looked slightly pale.
+- **Level 3**: Best balance for shadow gradation and fine detail — solid black and text (`Galmuri11`, `Neo 14px`, `Mulmaru 12px`) were crisp while keeping `H1` horizontal 1px lines and 15% vs 5% dark separation noticeably cleaner than Level 4.
+- **Level 4**: Stronger text/black punch; `W1` closed and 15%→5% shadow separation narrowed (requires gamma lift such as 0.70 for photos).
+- **Levels 5–6**: Heavy thermal bloom (`W1` and `G1` closed, 15%/5% merged, bold bitmap counters tightened); not recommended for photographic dithering or dense small text.
+
+## Receipt margins and cut feed (2026-11-29)
+
+Printed with `tools/margin_test_print.py` over LAN TCP: a 576 x 400 dot image with
+no blank rows before it. Hand-measured in mm.
+
+| Receipt | Ending | Top | Bottom |
+|---|---|---|---|
+| A | 2 x LF, `GS V 66 0` (web service at the time) | 13 | 9 |
+| B | `GS V 66 0` | 13 | 2 |
+| C | `GS V 66 40` | 13 | 4 |
+
+- A also measured 3 left, 4 right and a 72 x 49 image (calculated: 72.1 x 50.1). Paper width: 79.
+- Inferred from A and B: each line feed adds about 3.5.
+- Inferred from B and C: `n=40` adds about 2. With readings this coarse, the length of one unit of `n` is not established.
+- Delivery: A, B and C were first sent on three back-to-back connections without send errors, but only A printed. B and C, resent together on one connection, both printed. The cause is not established. The web service opens one connection per job.
+- Follow-up (not yet printed): the web service now ends jobs like receipt C and prints them rotated 180 degrees, so the expected viewed margins are 4 top, 13 bottom, 4 left and 3 right. Between jobs it waits 1 s plus the estimated print time. Rotated print quality, these margins and whether the wait prevents dropped jobs are unverified.

@@ -3,6 +3,7 @@ name = "thermal-photo-box"
 version = "0.1.0"
 description = "Experiments in photo printing on ESC/POS thermal printers"
 requires-python = ">=3.10"
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 dependencies = ["pillow>=10", "numpy>=1.24", "python-escpos[usb]>=3.1"]
 
 [project.scripts]
@@ -14,3 +15,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+thermal_photo_box = ["web/*"]

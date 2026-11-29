@@ -1,0 +1,219 @@
+[
+  {
+    "id": "happy",
+    "label": "HAPPY",
+    "file": "/stickers/happy.png",
+    "w": 228,
+    "h": 85
+  },
+  {
+    "id": "omg",
+    "label": "OMG",
+    "file": "/stickers/omg.png",
+    "w": 228,
+    "h": 104
+  },
+  {
+    "id": "ok",
+    "label": "OK",
+    "file": "/stickers/ok.png",
+    "w": 192,
+    "h": 136
+  },
+  {
+    "id": "best",
+    "label": "Best",
+    "file": "/stickers/best.png",
+    "w": 212,
+    "h": 111
+  },
+  {
+    "id": "love",
+    "label": "LOVE",
+    "file": "/stickers/love.png",
+    "w": 223,
+    "h": 112
+  },
+  {
+    "id": "nice",
+    "label": "NICE",
+    "file": "/stickers/nice.png",
+    "w": 216,
+    "h": 98
+  },
+  {
+    "id": "yay",
+    "label": "YAY!",
+    "file": "/stickers/yay.png",
+    "w": 224,
+    "h": 110
+  },
+  {
+    "id": "hi",
+    "label": "HI!",
+    "file": "/stickers/hi.png",
+    "w": 196,
+    "h": 146
+  },
+  {
+    "id": "bang",
+    "label": "!!!",
+    "file": "/stickers/bang.png",
+    "w": 175,
+    "h": 176
+  },
+  {
+    "id": "question",
+    "label": "?",
+    "file": "/stickers/question.png",
+    "w": 138,
+    "h": 216
+  },
+  {
+    "id": "curse",
+    "label": "*!?&!",
+    "file": "/stickers/curse.png",
+    "w": 221,
+    "h": 180
+  },
+  {
+    "id": "sweat",
+    "label": "땀방울",
+    "file": "/stickers/sweat.png",
+    "w": 176,
+    "h": 170
+  },
+  {
+    "id": "arrow",
+    "label": "화살표",
+    "file": "/stickers/arrow.png",
+    "w": 220,
+    "h": 156
+  },
+  {
+    "id": "sparkle",
+    "label": "반짝이",
+    "file": "/stickers/sparkle.png",
+    "w": 175,
+    "h": 184
+  },
+  {
+    "id": "burst",
+    "label": "폭발별",
+    "file": "/stickers/burst.png",
+    "w": 216,
+    "h": 197
+  },
+  {
+    "id": "bunny-ears",
+    "label": "토끼귀",
+    "file": "/stickers/bunny-ears.png",
+    "w": 211,
+    "h": 170
+  },
+  {
+    "id": "cat-ears",
+    "label": "고양이귀",
+    "file": "/stickers/cat-ears.png",
+    "w": 217,
+    "h": 108
+  },
+  {
+    "id": "sunglasses",
+    "label": "선글라스",
+    "file": "/stickers/sunglasses.png",
+    "w": 223,
+    "h": 86
+  },
+  {
+    "id": "crown",
+    "label": "왕관",
+    "file": "/stickers/crown.png",
+    "w": 197,
+    "h": 148
+  },
+  {
+    "id": "grumpy-cat",
+    "label": "무표정 고양이",
+    "file": "/stickers/grumpy-cat.png",
+    "w": 208,
+    "h": 185
+  },
+  {
+    "id": "eyes",
+    "label": "만화 눈",
+    "file": "/stickers/eyes.png",
+    "w": 213,
+    "h": 118
+  },
+  {
+    "id": "puppy",
+    "label": "강아지",
+    "file": "/stickers/puppy.png",
+    "w": 228,
+    "h": 169
+  },
+  {
+    "id": "daisy",
+    "label": "스마일 꽃",
+    "file": "/stickers/daisy.png",
+    "w": 189,
+    "h": 200
+  },
+  {
+    "id": "triple-heart",
+    "label": "겹하트",
+    "file": "/stickers/triple-heart.png",
+    "w": 210,
+    "h": 184
+  },
+  {
+    "id": "face-heart",
+    "label": "표정 하트",
+    "file": "/stickers/face-heart.png",
+    "w": 211,
+    "h": 183
+  },
+  {
+    "id": "cloud",
+    "label": "구름",
+    "file": "/stickers/cloud.png",
+    "w": 219,
+    "h": 153
+  },
+  {
+    "id": "moon",
+    "label": "달과 별",
+    "file": "/stickers/moon.png",
+    "w": 189,
+    "h": 193
+  },
+  {
+    "id": "cherry",
+    "label": "체리",
+    "file": "/stickers/cherry.png",
+    "w": 206,
+    "h": 191
+  },
+  {
+    "id": "ribbon",
+    "label": "리본",
+    "file": "/stickers/ribbon.png",
+    "w": 209,
+    "h": 196
+  },
+  {
+    "id": "star",
+    "label": "통통 별",
+    "file": "/stickers/star.png",
+    "w": 201,
+    "h": 195
+  },
+  {
+    "id": "notes",
+    "label": "음표",
+    "file": "/stickers/notes.png",
+    "w": 194,
+    "h": 176
+  }
+]
