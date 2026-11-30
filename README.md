@@ -119,12 +119,14 @@ status check reports busy without connecting meanwhile. This estimate is meant t
 avoid dropped jobs; it has not been verified on the printer, does not read printer
 status, and does not cover the CLI or other tools.
 Virtual mode spools the ESC/POS output to a temporary file for the duration
-of the response. Original photos stay in the browser.
+of the response. Original photos stay in the browser unless you save a slot on a service with
+accounts.
 
 To test from a phone on the same Wi-Fi, set `--bind` to the development
 computer’s home-LAN IPv4 address and visit that address on the phone.
 Keep the service on the trusted home network without WAN forwarding or a
 public proxy. Specifying a bind address alone does not enforce router policy.
+To publish it, use accounts as described below.
 
 To try the printer-connected UI without a printer, run the fake printer and
 point the web service at it. It accepts jobs, logs their size and discards them.
@@ -138,6 +140,74 @@ PYTHONPATH=src python3 -m thermal_photo_box.web_service --port 18080 --printer 1
 ```
 
 To compare two versions, run each checkout's web service on its own `--port`.
+
+### Accounts and save slots (publishing the editor)
+
+By default the service has no login and is meant for direct local use. It
+refuses requests that arrive through a proxy (those carrying
+`X-Forwarded-For`). To reach the editor from outside home, run it behind a
+reverse proxy on the same machine with accounts turned on:
+
+```sh
+PYTHONPATH=src python3 -m thermal_photo_box.web_service --port 9474 \
+  --printer 192.168.0.30 --state-dir /var/lib/thermal-photo-box \
+  --public-origin https://photos.example --home-net 192.168.0.0/24
+```
+
+The proxy must terminate HTTPS and **replace** `X-Forwarded-For` with the
+address it sees. With Caddy:
+
+```
+photos.example {
+	reverse_proxy 127.0.0.1:9474 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}
+```
+
+Everything except the login and password setup pages needs a login. Changes
+are accepted only from `--public-origin`.
+
+- **Printing** (including reprints) works only when the visitor's address is in
+  `--home-net`. Editing, saving images, slots and account management work from
+  anywhere. A home visitor who comes through the public name may appear as the
+  router's address, which is normally in the same network. A visitor on another
+  VPN or subnet counts as away.
+- **Roles.** An administrator (**관리자**) can create family accounts, issue
+  password reset links and disable accounts. A family account (**가족**) uses
+  the editor, its own slots and printing. There is no self sign-up.
+- **Setup links** replace temporary passwords. A link works once, within 72
+  hours, and is used up only when the password is saved. Issuing a new one
+  cancels the old one. A reset also removes the old password and every login.
+- A login lasts 90 days from its last use. Disabling an account or changing its
+  password ends its logins. Accounts are disabled, not deleted.
+- Passwords need 10 characters and are stored as scrypt hashes. Repeated
+  failures are delayed. An administrator's password controls every account, so
+  use a long, unique one.
+
+Create the first administrator on the server, as the user that runs the
+service. Open the printed link yourself; whoever opens it sets the password.
+`reset` in place of `create-admin` recovers a forgotten administrator password.
+
+```sh
+PYTHONPATH=src python3 -m thermal_photo_box.accounts \
+  --state-dir /var/lib/thermal-photo-box \
+  --public-origin https://photos.example create-admin NAME
+```
+
+**슬롯** keeps the editable work on the server: both modes, edits, captions,
+spacing and the photos. Photos are saved as JPEG copies with a long edge of at
+most 2048 px, so work saved outside can be loaded, edited further and printed
+at home. The capture date and GPS position are kept beside each photo and stay
+on the server. Each account sees only its own slots, including an
+administrator in the app; anyone who can read the server's files can read them
+all. Limits: 10 slots per account, 24 photos and 20 MB per slot, 500 MB in
+total, and saving stops when the disk has less than 500 MB free. The state
+directory holds the account database and slot files; back it up if they matter.
+
+Signing out clears the unfinished work kept in that browser. If a login
+expires while editing, signing in again keeps the work on screen. A print is
+never sent automatically after signing in again.
 
 ### Location lookup sends coordinates to OpenStreetMap
 

@@ -11,11 +11,19 @@
     <link rel="stylesheet" href="/footer.css" />
     <link rel="stylesheet" href="/fourcut.css" />
     <link rel="stylesheet" href="/instant-paper.css" />
+    <link rel="stylesheet" href="/account.css" />
     <script type="module" src="/editor.js"></script>
   </head>
   <body>
     <header>
       <h1>영수증 사진관</h1>
+      <div class="header-actions">
+      <button type="button" id="slot-open" class="header-action" aria-haspopup="dialog" hidden disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" />
+        </svg>
+        <span>슬롯</span>
+      </button>
       <button type="button" id="reprint-open" class="header-action" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
@@ -23,6 +31,13 @@
         </svg>
         <span>재인쇄</span>
       </button>
+      <button type="button" id="account-open" class="header-action" aria-haspopup="dialog" aria-label="계정" title="계정" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+        </svg>
+      </button>
+      </div>
     </header>
     <main>
       <div class="mode-switch" role="group" aria-label="사진 모드">
@@ -581,6 +596,62 @@
         <button id="close-preview" type="button" autofocus>닫기</button>
       </div>
       <div class="clean-preview-scroll" role="region" aria-label="영수증 출력물" tabindex="0"></div>
+    </dialog>
+    <dialog id="slot-dialog" class="sheet-dialog" aria-labelledby="slot-title">
+      <div class="clean-preview-bar">
+        <h2 id="slot-title">저장 슬롯</h2>
+        <button id="slot-close" type="button">닫기</button>
+      </div>
+      <div class="sheet-body">
+        <button type="button" id="slot-create" class="primary" disabled>지금 작업을 새 슬롯에 저장</button>
+        <p class="sheet-note">
+          <span id="slot-count"></span> · 저장한 슬롯은 같은 계정으로 로그인한 다른 기기에서도 불러올 수 있습니다.
+          사진은 긴 변 2048px로 줄여 저장합니다.
+        </p>
+        <p id="slot-status" class="sheet-status" role="status"></p>
+        <p id="slot-empty" class="sheet-note" hidden>저장한 슬롯이 없습니다.</p>
+        <ul id="slot-list" class="slot-list"></ul>
+      </div>
+    </dialog>
+    <dialog id="account-dialog" class="sheet-dialog" aria-labelledby="account-title">
+      <div class="clean-preview-bar">
+        <h2 id="account-title">계정</h2>
+        <button id="account-close" type="button">닫기</button>
+      </div>
+      <div class="sheet-body">
+        <div class="sheet-card">
+          <p><strong id="account-name"></strong> · <span id="account-role"></span></p>
+          <button type="button" id="logout">로그아웃</button>
+        </div>
+        <p id="account-status" class="sheet-status" role="status"></p>
+        <div id="account-admin" class="sheet-card" hidden>
+          <h2>계정 관리</h2>
+          <form id="account-create" class="account-row">
+            <input name="username" aria-label="새 가족 계정 아이디" placeholder="새 가족 아이디" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" required />
+            <button type="submit">계정 만들기</button>
+          </form>
+          <div id="account-link" class="sheet-card" hidden>
+            <p><strong id="account-link-name"></strong> 님에게 보낼 비밀번호 설정 링크</p>
+            <div class="account-row">
+              <input id="account-link-value" aria-label="설정 링크" readonly />
+              <button type="button" id="account-link-copy">복사</button>
+            </div>
+            <p class="sheet-note">72시간 안에 한 번만 쓸 수 있습니다. 이 창을 닫으면 다시 볼 수 없으며, 필요하면 재설정 링크를 새로 만드세요.</p>
+          </div>
+          <ul id="account-users" class="account-users"></ul>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="relogin-dialog" aria-labelledby="relogin-title">
+      <form method="post">
+        <h2 id="relogin-title">다시 로그인</h2>
+        <p>로그인이 만료됐습니다. 편집 중인 작업은 그대로 남아 있습니다.</p>
+        <label>아이디<input name="username" autocomplete="username" readonly /></label>
+        <label>비밀번호<input name="password" type="password" autocomplete="current-password" maxlength="128" required autofocus /></label>
+        <button type="submit" class="primary">로그인</button>
+        <button type="button" data-close>나중에</button>
+        <p role="status"></p>
+      </form>
     </dialog>
     <input type="file" id="reprint-file" accept="image/png" hidden />
     <dialog id="reprint-dialog" aria-labelledby="reprint-title">

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>비밀번호 설정 · 영수증 사진관</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/receipt-tab.png" />
+    <link rel="apple-touch-icon" href="/receipt-touch.png" />
+    <link rel="stylesheet" href="/auth.css" />
+    <script type="module" src="/auth.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>영수증 사진관</h1>
+      <form id="setup-form" method="post" hidden>
+        <p><strong id="setup-name"></strong> 계정에서 사용할 비밀번호를 정하세요.</p>
+        <input id="setup-username" name="username" autocomplete="username" readonly hidden />
+        <label>새 비밀번호 (10자 이상)
+          <input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required />
+        </label>
+        <label>새 비밀번호 확인
+          <input name="confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128" required />
+        </label>
+        <button type="submit">저장하고 시작</button>
+      </form>
+      <p id="message" role="status">설정 링크를 확인하는 중…</p>
+      <p class="note"><a href="/login">로그인 화면으로</a></p>
+    </main>
+  </body>
+</html>

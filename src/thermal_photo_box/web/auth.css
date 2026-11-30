@@ -1,0 +1,80 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light;
+  font:
+    16px "Apple SD Gothic Neo",
+    system-ui,
+    sans-serif;
+  color: #20392d;
+  background: #f8f7f1;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+body {
+  margin: 0;
+}
+main {
+  width: min(22rem, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 12vh 0 40px;
+}
+h1 {
+  font-size: 23px;
+  letter-spacing: -0.07em;
+  text-align: center;
+}
+form {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  background: #fffefa;
+  border: 1px solid #d0d8cb;
+  border-radius: 12px;
+}
+form[hidden],
+input[hidden] {
+  display: none;
+}
+form p {
+  margin: 0;
+}
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+input,
+button {
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #adb9ab;
+  border-radius: 7px;
+  background: #fff;
+}
+button {
+  color: #fff;
+  background: #234d3c;
+  border-color: #234d3c;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+}
+#message {
+  min-height: 1.4em;
+  text-align: center;
+}
+.note {
+  font-size: 13px;
+  color: #4b6555;
+  text-align: center;
+}
+a {
+  color: inherit;
+}

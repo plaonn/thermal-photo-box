@@ -1,6 +1,9 @@
 import { freshEdits, loadMask, renderFrame } from "./render.js";
 import { getEditorDraft, openEditor } from "./editing.js";
 import { newSourceId, tabDraft } from "./tab-draft.js";
+import { account, ensureSession, loadAccount, signInAgain } from "./session.js";
+import { initAccount } from "./account.js";
+import { createSlots } from "./slots.js";
 import { createPrintFeedback } from "./print-feedback.js";
 import {
   captionInkBounds,
@@ -831,6 +834,9 @@ async function sendPrintJob(parts) {
   // Printed upside down so the printer's wide leading margin ends up below the photo.
   const upright = new Uint8Array(await new Blob(parts).arrayBuffer());
   const body = new Blob([rotateRaster(upright)], { type: "application/octet-stream" });
+  // Printing never starts by itself after a new sign-in: the person presses again.
+  if (await ensureSession()) throw Error("다시 로그인했습니다. 인쇄 버튼을 다시 눌러 주세요.");
+  if (!account.home) throw Error(AWAY_MSG);
   const response = await fetch("/api/print", {
     method: "POST",
     headers: { "X-Print-Mode": profile.virtual ? "virtual" : "lan" },
@@ -899,6 +905,19 @@ function draftMessage(message = "") {
   output.hidden = !message;
 }
 
+// The editable state, as kept in the tab draft and in server save slots.
+function workState(describe) {
+  const strip = fourcut.snapshot();
+  return {
+    version: 1,
+    mode,
+    gapMm,
+    scales: { ...modeScales, [mode]: previewScale.valueAsNumber },
+    instant: frames.map(describe),
+    fourcut: { ...strip, photos: strip.photos.map(describe) },
+  };
+}
+
 async function saveDraft() {
   clearTimeout(draftTimer);
   draftTimer = null;
@@ -909,18 +928,14 @@ async function saveDraft() {
     function describe(frame) {
       if (!frame) return null;
       if (frame.file) sources.set(frame.sourceId, frame.file);
-      return { sourceId: frame.sourceId, edits: frame.edits, footer: frame.footer };
+      const { sourceId, edits, footer, exif } = frame;
+      return { sourceId, edits, footer, exif };
     }
-    const strip = fourcut.snapshot();
     const photoDraft = getEditorDraft();
     const dialog = photoDraft || openFooter.getDraft();
     const state = {
-      version: 1,
-      mode,
-      gapMm,
-      scales: { ...modeScales, [mode]: previewScale.valueAsNumber },
-      instant: frames.map(describe),
-      fourcut: { ...strip, photos: strip.photos.map(describe) },
+      ...workState(describe),
+      owner: account.id,
       dialog: dialog && {
         kind: photoDraft ? "photo" : "footer",
         sourceId: dialog.frame.sourceId,
@@ -950,8 +965,12 @@ function syncPrintButton() {
   if (reprintDialog?.open) syncReprintButton();
 }
 
+const AWAY_MSG = "집 Wi-Fi 연결 시 인쇄 가능합니다.";
+const offlineMessage = el("printer-offline-message");
+const printerOfflineText = offlineMessage.textContent;
+
 async function checkPrinterStatus() {
-  if (!profile || profile.virtual) {
+  if (!profile || (profile.virtual && !account.auth)) {
     printerOnline = true;
     printerOffline.hidden = true;
     syncPrintButton();
@@ -961,10 +980,20 @@ async function checkPrinterStatus() {
   printerRecheck.disabled = true;
   try {
     const response = await fetch("/api/printer-status", { cache: "no-store" });
-    if (ticket !== printerStatusCheck || !response.ok) return;
+    if (ticket !== printerStatusCheck) return;
+    if (response.status === 401 && account.auth) {
+      if (document.visibilityState === "visible")
+        signInAgain().then(checkPrinterStatus, () => {});
+      return;
+    }
+    if (!response.ok) return;
     const data = await response.json();
     if (ticket !== printerStatusCheck) return;
-    printerOnline = !(data.mode === "lan" && !data.online);
+    account.home = data.home !== false;
+    offlineMessage.textContent = account.home
+      ? printerOfflineText
+      : AWAY_MSG + " 편집·저장·슬롯은 어디서나 쓸 수 있습니다.";
+    printerOnline = account.home && !(data.mode === "lan" && !data.online);
     printerOffline.hidden = printerOnline;
     syncPrintButton();
   } catch {
@@ -984,10 +1013,7 @@ window.addEventListener("focus", () => checkPrinterStatus());
 document.addEventListener("freeze", saveDraft);
 window.addEventListener("pagehide", saveDraft);
 
-async function restoreDraft() {
-  const saved = await tabDraft.restore();
-  if (!saved) return null;
-  const { state, sources } = saved;
+function checkWork(state) {
   if (
     state.version !== 1 ||
     !["instant", "fourcut"].includes(state.mode) ||
@@ -998,34 +1024,132 @@ async function restoreDraft() {
   ) {
     throw Error("Unknown receipt draft");
   }
+}
+
+// Decode every photo before anything on screen changes.
+async function decodeWork(state, openRecord) {
   const opened = [];
-  async function restoreFrame(record) {
+  async function decode(record) {
     if (!record) return null;
-    const file = sources.get(record.sourceId);
-    if (!file) throw Error("Missing photo");
-    const frame = await readPhoto(file, record.sourceId);
+    const frame = await openRecord(record);
     opened.push(frame);
     frame.edits = record.edits;
     frame.footer = record.footer;
     return frame;
   }
-  // Decode in order and publish both drafts together, including empty slots.
   const photos = [],
     slots = [];
   try {
-    for (const record of state.instant) photos.push(await restoreFrame(record));
-    for (const record of state.fourcut.photos) slots.push(await restoreFrame(record));
+    for (const record of state.instant) photos.push(await decode(record));
+    for (const record of state.fourcut.photos) slots.push(await decode(record));
   } catch (error) {
     for (const frame of opened) dispose(frame);
     throw error;
   }
+  return { photos, slots };
+}
+
+// Publish both modes together, including empty four-cut places.
+function showWork(state, { photos, slots }) {
   fourcut.restore({ ...state.fourcut, photos: slots });
   frames.push(...photos);
   gapMm = state.gapMm;
   Object.assign(modeScales, state.scales);
   showMode(state.mode);
+}
+
+async function restoreDraft() {
+  const saved = await tabDraft.restore();
+  if (!saved) return null;
+  const { state, sources } = saved;
+  // Another account's unfinished work in this tab is not shown.
+  if (account.auth && state.owner && state.owner !== account.id) return null;
+  checkWork(state);
+  const work = await decodeWork(state, async (record) => {
+    const file = sources.get(record.sourceId);
+    if (!file) throw Error("Missing photo");
+    const frame = await readPhoto(file, record.sourceId);
+    if (record.exif) frame.exif = record.exif;
+    return frame;
+  });
+  showWork(state, work);
   return state.dialog;
 }
+
+// What a save slot stores: the state plus the photo behind each source id.
+async function captureWork() {
+  const used = new Map();
+  const state = workState((frame) => {
+    if (!frame) return null;
+    used.set(frame.sourceId, frame);
+    const { sourceId, edits, footer } = frame;
+    return { sourceId, edits, footer };
+  });
+  return { state: structuredClone(state), frames: used };
+}
+
+async function applyWork(state, files) {
+  checkWork(state);
+  // Loaded photos get new ids: a stored draft original is never overwritten.
+  const ids = new Map(Array.from(files.keys(), (id) => [id, newSourceId()]));
+  let work;
+  try {
+    work = await decodeWork(state, async (record) => {
+      const source = files.get(record.sourceId);
+      if (!source) throw Error("Missing photo");
+      const frame = await readPhoto(source.blob, ids.get(record.sourceId));
+      if (source.exif) frame.exif = source.exif;
+      return frame;
+    });
+  } catch {
+    throw Error("슬롯의 사진을 열 수 없습니다. 지금 작업은 그대로입니다.");
+  }
+  clearUndo();
+  clearDownload();
+  for (const frame of fourcut.snapshot().photos) if (frame) dispose(frame);
+  for (const frame of frames.splice(0)) dispose(frame);
+  renderedProofs = [];
+  showWork(state, work);
+  // A slot loaded after a failed draft recovery should be kept from here on.
+  draftReady = true;
+  draftMessage();
+  await refresh();
+  showStatus("슬롯을 불러왔습니다.");
+}
+
+const hasWork = () => {
+  const strip = fourcut.snapshot();
+  return Boolean(frames.length || strip.footer || strip.photos.some(Boolean));
+};
+
+createSlots({
+  capture: captureWork,
+  apply: applyWork,
+  hasWork,
+  setBusy(value) {
+    if (value && busy) return false;
+    busy = value;
+    document.querySelector("main").inert = value;
+    syncExportButtons();
+    syncPrintButton();
+    return true;
+  },
+});
+
+let draftWasReady = false;
+initAccount({
+  beforeSignOut() {
+    // Leaving the page saves the draft, so stop that before clearing it.
+    draftWasReady = draftReady;
+    draftReady = false;
+    clearTimeout(draftTimer);
+    draftTimer = null;
+  },
+  signOutFailed() {
+    draftReady = draftWasReady;
+  },
+  clearWork: () => tabDraft.clear(),
+});
 
 function restoreDialog(dialog) {
   if (!dialog) return;
@@ -1045,6 +1169,9 @@ function restoreDialog(dialog) {
 }
 
 try {
+  await loadAccount();
+  el("account-open").hidden = el("slot-open").hidden = !account.auth;
+  printerOnline = account.home;
   const [response] = await Promise.all([fetch("/api/profile"), loadMask()]);
   if (!response.ok) throw Error();
   profile = await response.json();
@@ -1064,6 +1191,7 @@ try {
   for (const input of modeInputs) input.disabled = false;
   el("file").disabled = false;
   el("reprint-open").disabled = false;
+  el("slot-open").disabled = false;
   el("print-label").textContent = profile.virtual ? "가상 출력" : "프린터로 인쇄";
   el("reprint-print-label").textContent = profile.virtual ? "가상 출력" : "프린터로 인쇄";
   checkPrinterStatus();
@@ -1136,9 +1264,10 @@ const REPRINT_OFFLINE_MSG = "프린터가 오프라인입니다. 프린터 연�
 
 function syncReprintButton() {
   reprintPrintBtn.disabled = !reprintProof || !printerOnline || reprintBusy;
+  const blocked = account.home ? REPRINT_OFFLINE_MSG : AWAY_MSG;
   if (reprintProof && !printerOnline) {
-    reprintStatus.textContent = REPRINT_OFFLINE_MSG;
-  } else if (printerOnline && reprintStatus.textContent === REPRINT_OFFLINE_MSG) {
+    reprintStatus.textContent = blocked;
+  } else if ([REPRINT_OFFLINE_MSG, AWAY_MSG].includes(reprintStatus.textContent)) {
     reprintStatus.textContent = "";
   }
 }

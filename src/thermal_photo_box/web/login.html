@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>로그인 · 영수증 사진관</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/receipt-tab.png" />
+    <link rel="apple-touch-icon" href="/receipt-touch.png" />
+    <link rel="stylesheet" href="/auth.css" />
+    <script type="module" src="/auth.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>영수증 사진관</h1>
+      <form id="login-form" method="post">
+        <label>아이디
+          <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required />
+        </label>
+        <label>비밀번호
+          <input name="password" type="password" autocomplete="current-password" maxlength="128" required />
+        </label>
+        <button type="submit">로그인</button>
+      </form>
+      <p id="message" role="status"></p>
+      <p class="note">계정이 없거나 비밀번호를 잊었다면 관리자에게 설정 링크를 요청하세요.</p>
+    </main>
+  </body>
+</html>

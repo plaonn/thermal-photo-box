@@ -108,7 +108,11 @@ export function openEditor(frame, settings, title, onDone, draft) {
   photoLocation = null;
   const activeFrame = frame;
   if (activeFrame.file) {
-    parseExif(activeFrame.file).then((exif) => {
+    // A photo from a save slot is a re-encoded copy whose EXIF was stored beside it.
+    const metadata = activeFrame.exif
+      ? Promise.resolve(activeFrame.exif)
+      : parseExif(activeFrame.file);
+    metadata.then((exif) => {
       if (editingFrame !== activeFrame) return;
       photoExif = exif;
       if (exif.gps) {

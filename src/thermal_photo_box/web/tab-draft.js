@@ -177,4 +177,20 @@ async function save(state, sources) {
   }
 }
 
-export const tabDraft = { restore, save };
+// Forget this browser's drafts, for sign-out on a shared device.
+async function clear() {
+  await saving?.catch(() => {});
+  sessionStorage.removeItem(manifestKey);
+  lastManifest = undefined;
+  const db = await connection?.catch(() => null);
+  db?.close();
+  connection = null;
+  knownSources.clear();
+  await new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase("receipt-studio-drafts");
+    request.onsuccess = request.onblocked = () => resolve();
+    request.onerror = () => reject(request.error);
+  });
+}
+
+export const tabDraft = { restore, save, clear };
