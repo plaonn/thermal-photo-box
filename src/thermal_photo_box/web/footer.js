@@ -352,24 +352,30 @@ export function createFooterEditor(onChange, paintPhoto, fitProof) {
     fontTrigger.setAttribute("aria-expanded", "false");
     fontCaret.textContent = "▾";
   }
-  function openFontMenu() {
-    preloadCaptionFonts();
+  function positionFontMenu() {
+    if (fontMenu.hidden || !dialog.open) return;
     const dialogRect = dialog.getBoundingClientRect();
     const triggerRect = fontTrigger.getBoundingClientRect();
     const spaceAbove = triggerRect.top - dialogRect.top;
     const spaceBelow = dialogRect.bottom - triggerRect.bottom;
-    if (spaceBelow >= spaceAbove) {
+    const openBelow = spaceBelow >= spaceAbove;
+    if (openBelow) {
       fontMenu.style.top = Math.round(triggerRect.bottom - dialogRect.top + 6) + "px";
       fontMenu.style.bottom = "auto";
-      fontMenu.style.maxHeight = Math.max(160, Math.floor(spaceBelow - 18)) + "px";
+      fontMenu.style.maxHeight = Math.max(120, Math.floor(spaceBelow - 18)) + "px";
     } else {
       fontMenu.style.top = "auto";
       fontMenu.style.bottom = Math.max(8, Math.round(dialogRect.bottom - triggerRect.top + 6)) + "px";
-      fontMenu.style.maxHeight = Math.max(160, Math.floor(spaceAbove - 18)) + "px";
+      fontMenu.style.maxHeight = Math.max(120, Math.floor(spaceAbove - 18)) + "px";
     }
+    fontCaret.textContent = openBelow ? "▴" : "▾";
+  }
+  function openFontMenu() {
+    preloadCaptionFonts();
+    if (document.activeElement === textarea) textarea.blur();
     fontMenu.hidden = false;
     fontTrigger.setAttribute("aria-expanded", "true");
-    fontCaret.textContent = spaceBelow >= spaceAbove ? "▴" : "▾";
+    positionFontMenu();
     const active = fontMenu.querySelector('[aria-selected="true"]');
     active?.scrollIntoView({ block: "nearest" });
   }
@@ -671,6 +677,7 @@ export function createFooterEditor(onChange, paintPhoto, fitProof) {
     }
   }
   new ResizeObserver(() => paintNeighbors(false)).observe(get(".caption-stock"));
+  new ResizeObserver(() => positionFontMenu()).observe(dialog);
   function scrollEditingIntoView() {
     if (
       !dialog.open ||
@@ -703,6 +710,7 @@ export function createFooterEditor(onChange, paintPhoto, fitProof) {
     dialog.style.setProperty("--editor-height", window.visualViewport.height + "px");
     dialog.style.setProperty("--editor-top", window.visualViewport.offsetTop + "px");
     scrollEditingIntoView();
+    positionFontMenu();
   }
   dialog.onclose = () => {
     if (dialog.open) return;
@@ -714,6 +722,7 @@ export function createFooterEditor(onChange, paintPhoto, fitProof) {
     cancelAnimationFrame(scrollFocusRequest);
     window.visualViewport?.removeEventListener("resize", fitKeyboard);
     window.visualViewport?.removeEventListener("scroll", fitKeyboard);
+    window.removeEventListener("resize", positionFontMenu);
     frame = committedDraw = currentBlock = dragState = null;
     delete blockEl.dataset.dragging;
     delete dialog.dataset.editing;
@@ -750,6 +759,7 @@ export function createFooterEditor(onChange, paintPhoto, fitProof) {
     fitKeyboard();
     window.visualViewport?.addEventListener("resize", fitKeyboard);
     window.visualViewport?.addEventListener("scroll", fitKeyboard);
+    window.addEventListener("resize", positionFontMenu);
     paintNeighbors(true);
     stage.scrollTop = 0;
     schedule();

@@ -148,6 +148,7 @@ function syncVisualViewport() {
   if (!vv) return;
   dialog.style.setProperty("--vv-top", vv.offsetTop + "px");
   dialog.style.setProperty("--vv-height", vv.height + "px");
+  positionMarkFontMenu();
 }
 if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", () => {
@@ -157,6 +158,9 @@ if (window.visualViewport) {
     if (dialog.open) syncVisualViewport();
   });
 }
+window.addEventListener("resize", () => {
+  if (dialog.open) positionMarkFontMenu();
+});
 
 const cropStage = el("crop-stage");
 const scene = work.parentElement;
@@ -615,24 +619,36 @@ function closeMarkFontMenu() {
   markFontTrigger?.setAttribute("aria-expanded", "false");
 }
 
-function openMarkFontMenu() {
-  if (!markFontMenu || !markFontTrigger) return;
-  preloadCaptionFonts();
+function positionMarkFontMenu() {
+  if (!markFontMenu || !markFontTrigger || markFontMenu.hidden || !dialog.open) return;
   const rect = markFontTrigger.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const viewTop = vv ? vv.offsetTop : 0;
+  const viewHeight = vv ? vv.height : window.innerHeight;
+  const viewBottom = viewTop + viewHeight;
   const menuW = Math.max(220, rect.width);
   const left = clamp(rect.right - menuW, 10, window.innerWidth - menuW - 10);
   markFontMenu.style.width = menuW + "px";
   markFontMenu.style.left = left + "px";
-  const spaceBelow = window.innerHeight - rect.bottom - 12;
-  const spaceAbove = rect.top - 12;
+  const spaceBelow = viewBottom - rect.bottom - 12;
+  const spaceAbove = rect.top - viewTop - 12;
   if (spaceBelow >= 220 || spaceBelow >= spaceAbove) {
-    markFontMenu.style.top = rect.bottom + 6 + "px";
+    markFontMenu.style.top = Math.round(rect.bottom + 6) + "px";
     markFontMenu.style.bottom = "";
-    markFontMenu.style.maxHeight = Math.min(320, Math.max(140, spaceBelow)) + "px";
+    markFontMenu.style.maxHeight = Math.min(360, Math.max(120, Math.floor(spaceBelow))) + "px";
   } else {
     markFontMenu.style.top = "";
-    markFontMenu.style.bottom = window.innerHeight - rect.top + 6 + "px";
-    markFontMenu.style.maxHeight = Math.min(320, Math.max(140, spaceAbove)) + "px";
+    markFontMenu.style.bottom = Math.max(8, Math.round(window.innerHeight - rect.top + 6)) + "px";
+    markFontMenu.style.maxHeight = Math.min(360, Math.max(120, Math.floor(spaceAbove))) + "px";
+  }
+}
+
+function openMarkFontMenu() {
+  if (!markFontMenu || !markFontTrigger) return;
+  preloadCaptionFonts();
+  const active = document.activeElement;
+  if (active && dialog.contains(active) && active.matches("input, textarea")) {
+    active.blur();
   }
   const activeFont = edits.marks[selected]?.font || "neo";
   for (const opt of markFontMenu.querySelectorAll("[data-font-option]")) {
@@ -640,6 +656,7 @@ function openMarkFontMenu() {
   }
   markFontMenu.hidden = false;
   markFontTrigger.setAttribute("aria-expanded", "true");
+  positionMarkFontMenu();
   const cur = markFontMenu.querySelector('[aria-selected="true"]');
   cur?.scrollIntoView({ block: "nearest" });
 }
