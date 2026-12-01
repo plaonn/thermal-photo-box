@@ -103,8 +103,8 @@ The web service prints each receipt rotated 180 degrees, so the printer's wide
 leading margin ends up below the photo. The editor, previews and saved PNG stay
 upright. The preview and the sent scene draw 4 mm top, 13 mm bottom, 4 mm left and
 3 mm right margins. These are measurements of an unrotated test receipt turned
-around; a rotated print has not been measured. The values live in
-`web/receipt-export.js`; see the
+around; rotated printing worked on paper, though the exact rotated margins have
+not been hand-measured. The values live in `web/receipt-export.js`; see the
 [margin test](docs/experiments-xp80t.md#receipt-margins-and-cut-feed-2026-11-29).
 
 The size readout gives both paper and image-strip dimensions. The preview
